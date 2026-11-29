@@ -23,7 +23,9 @@ The pipeline, as the page draws it:
 
 ## The idea
 
-[?] the idea, in my words
+Teams are either doing too much with AI or not enough. They let the models make all the decisions, or use it for autocomplete because they don't trust it yet.
+
+The models can one-shot almost everything now, so spend more time on the intent: what exactly you want out of the work.
 
 The picture: Output, One decision, Outcome.
 
