@@ -39,6 +39,8 @@ test('the words are readable with JavaScript off', async ({ browser }) => {
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.hero a')).toBeVisible();
   await expect(page.getByText("I'm Denis Santos, a software engineer in Brisbane.")).toBeVisible();
+  await expect(page.locator('.pipeline li')).toHaveCount(6);
+  await expect(page.locator('#flow img')).toBeVisible();
   await expect(page.locator('.posts a')).toHaveCount(3);
   await expect(page.locator('.built a')).toHaveCount(3);
   await expect(page.locator('footer')).toContainText('Brisbane');
@@ -71,13 +73,14 @@ test('nothing on the page claims a talk, a client or a workshop yet', async ({ p
   await page.goto('/');
   // The talks section is a gap marker and an email link until Denis writes it.
   await expect(page.locator('#talks a')).toHaveAttribute('href', `mailto:${EMAIL}`);
-  await expect(page.locator('#talks .body > *')).toHaveCount(2);
+  await expect(page.locator('#talks .words > *')).toHaveCount(3);
+  await expect(page.locator('#talks .gap')).toHaveCount(1);
 });
 
 test('llms.txt carries the same words as the page', async ({ page }) => {
   await page.goto('/');
   const flat = text(llms);
-  for (const sel of ['h1', '#who .lead', '.posts b', '.built a', '.built p', '.gap']) {
+  for (const sel of ['h1', '#who .lead', '.pipeline b', '.legend span', '.posts b', '.built a', '.built p', '.gap']) {
     for (const el of await page.locator(sel).all()) {
       expect(flat, `llms.txt is missing "${text(await el.textContent())}"`).toContain(text(await el.textContent()));
     }
@@ -140,6 +143,43 @@ for (const width of WIDTHS) {
   });
 }
 
+test('every section is led by a picture', async ({ page }) => {
+  await page.goto('/');
+  for (const [section, picture] of [['#who', '.pipeline'], ['#idea', '.flow img'], ['#posts', '.posts img'], ['#talks', '.plate img'], ['#built', '.window img']]) {
+    await expect(page.locator(`${section} ${picture}`).first(), section).toBeAttached();
+  }
+  // And none is a pile of text: a label, then at most two short lines.
+  for (const words of await page.locator('main .words').all()) {
+    expect(await words.locator('p').count()).toBeLessThanOrEqual(2);
+  }
+});
+
+test('images below the hero are WebP, sized, lazy and described', async ({ page }) => {
+  await page.goto('/');
+  const imgs = page.locator('main section img');
+  expect(await imgs.count()).toBe(8);
+  for (const img of await imgs.all()) {
+    await expect(img).toHaveAttribute('src', /\.webp$/);
+    await expect(img).toHaveAttribute('width', /^\d+$/);
+    await expect(img).toHaveAttribute('height', /^\d+$/);
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('alt', /.{20,}/);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('the idea runs live over its still picture, and pauses off screen', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('#flow canvas');
+  await expect(canvas).toHaveAttribute('data-state', 'paused');
+  await page.locator('#flow').scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-state', 'running');
+  await expect(page.locator('#flow i')).toBeVisible();
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-state', 'paused');
+});
+
 test('the hero effect runs, and pauses once the hero is off screen', async ({ page }) => {
   await page.goto('/');
   const canvas = page.locator('.hero canvas');
@@ -158,5 +198,11 @@ test('reduced motion gets one still frame', async ({ browser }) => {
   const first = await canvas.screenshot();
   await page.waitForTimeout(400);
   expect((await canvas.screenshot()).equals(first)).toBe(true);
+  // The idea keeps its still picture: the canvas stays hidden and the image shows.
+  await page.locator('#flow').scrollIntoViewIfNeeded();
+  await expect(page.locator('#flow canvas')).toHaveAttribute('data-state', 'still');
+  await expect(page.locator('#flow canvas')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#flow img')).toBeVisible();
+  await expect(page.locator('#flow i')).toBeHidden();
   await context.close();
 });
