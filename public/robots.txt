@@ -1,5 +1,5 @@
-# Everyone welcome, AI crawlers included. The page is JS-rendered;
-# /llms.txt carries the content for fetchers that don't run it.
+# Everyone welcome, AI crawlers included. The words are plain HTML;
+# /llms.txt carries the same content as markdown.
 User-agent: *
 Allow: /
 

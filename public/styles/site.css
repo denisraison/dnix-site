@@ -1,222 +1,85 @@
-/* ---- the session: hero two-thirds left, auction over Shelf on the right ---- */
-.session {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--gap);
-  height: calc(100svh - var(--bar));
-  min-height: 620px;
-  padding: var(--gap) var(--gap) 0;
-}
-.pane-hero { grid-column: 1; grid-row: 1 / span 2; }
-.pane-auction { grid-column: 2; grid-row: 1; }
-.pane-shelf { grid-column: 2; grid-row: 2; }
+/* dnix.io. Colours, type and spacing come from tokens.css (a copy of the dnix
+   design system); the rules for using them are in 500k/design/dnix/README.md.
+   Night is the front (hero, footer), paper is for reading. Yellow is only the
+   person deciding: it appears in the symbol and the hero effect, nowhere else. */
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/instrument-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter Tight'; src: url('../fonts/inter-tight.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Martian Mono'; src: url('../fonts/martian-mono.ttf') format('truetype'); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
 
-.pane {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad);
-  transition: color 0.4s var(--ease);
-}
-/* Only the focused pane burns. Dim the text, never the field: opacity turned
-   the off-white grey and the pink magenta. Both dim inks are 5.8:1. */
-.pane-hero:not(.is-focus) { color: #5c4f00; }
-.pane-shelf:not(.is-focus) { color: #5e5e59; }
-.pane-shelf, .pane-auction { padding: clamp(20px, 1.75vw, 24px); }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-page); color: var(--color-text); font: var(--type-body); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 2px; }
+[data-surface] { background: var(--color-page); color: var(--color-text); }
 
-.pane-title {
-  font-size: var(--t-small);
-  font-stretch: 87.5%;
-  margin-bottom: 0.75rem;
-}
+.wrap { width: min(100% - 2 * var(--gutter), var(--layout-page)); margin-inline: auto; }
+:root { --gutter: clamp(20px, 5vw, 56px); }
+.label { font: var(--type-label); letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--color-muted); }
 
-/* ---- hero ---- */
-.pane-hero { background: var(--sun); color: var(--ink); }
-.pane-hero ::selection { background: var(--ink); color: var(--sun); }
-.pane-hero :focus-visible { outline-color: var(--ink); }
+/* Hero: the ripple canvas fills it, a scrim keeps the words readable, the words sit on top. */
+.hero { position: relative; min-height: min(100svh, 920px); display: flex; flex-direction: column; overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--color-page) 8%, color-mix(in srgb, var(--color-page) 55%, transparent) 46%, transparent 72%); }
+.hero > .wrap { position: relative; z-index: 1; pointer-events: none; }
+.hero a { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 12px; padding-top: 28px; }
+.brand img:first-child { height: 34px; width: 34px; }
+.brand img:last-child { height: 26px; width: auto; }
+.hero-words { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-24); padding-block: var(--space-48) var(--space-72); }
+h1 { font: var(--type-display); letter-spacing: var(--type-display-tracking); max-width: 11em; text-wrap: balance;
+  text-shadow: 0 0 32px var(--color-page), 0 0 10px var(--color-page); }
+h1 em, h2 em { font-style: normal; color: var(--color-muted); }
+.hero p { max-width: 34ch; color: var(--color-muted); text-shadow: 0 0 12px var(--color-page); }
+.action { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--size-radius-small);
+  background: var(--color-inverse); color: var(--color-inverse-text); text-decoration: none;
+  font: var(--type-action); letter-spacing: var(--type-action-tracking); text-transform: uppercase;
+  transition: transform var(--motion-fast) var(--motion-ease); }
+.action:hover { transform: translateY(-1px); }
+.action.quiet { background: none; color: var(--color-text); border: 1px solid var(--color-text); }
 
-.headline {
-  font-size: var(--t-display);
-  font-weight: 800;
-  font-stretch: 112.5%;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-.headline span { display: block; text-wrap: balance; }
-.headline span + span { margin-top: 0.3em; }
-.byline {
-  max-width: 72ch;
-  margin-top: 1.25rem;
-  font-weight: 500;
-}
-
-/* Session: once you run something the poster steps back to one line and the
-   shell takes the pane. Esc or `clear` brings the poster back. */
-.pane-hero.is-session .headline {
-  font-size: var(--t-lead);
-  line-height: 1.3;
-  letter-spacing: 0;
-}
-.pane-hero.is-session .headline span { display: inline; }
-.pane-hero.is-session .byline { margin-top: 0.25rem; font-size: var(--t-small); }
-
-/* The phone hero has no shell: one real mail link where the prompt would be. */
-.hero-actions { display: none; }
-.hero-mail {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  background: var(--ink);
-  color: var(--sun);
-  font-weight: 700;
-  text-decoration: none;
-}
-.hero-mail:hover { background: #2a2a28; text-decoration: none; }
-.hero-mail:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.hero-note { margin-top: 10px; font-size: var(--t-small); }
-
-/* ---- Shelf ---- */
-.pane-shelf { background: var(--paper); color: var(--ink); }
-.pane-shelf ::selection { background: var(--ink); color: var(--paper); }
-.pane-shelf :focus-visible { outline-color: var(--ink); }
-
-.shelf-name { font-size: var(--t-lead); font-weight: 800; font-stretch: 112.5%; line-height: 1.2; }
-.shelf-lede { margin-top: 0.5rem; font-size: var(--t-small); font-weight: 500; }
-.pane-shelf .pane-title { font-weight: 500; }
-
-.finding { margin-top: 1.25rem; display: grid; gap: 1rem; }
-.finding-row dt { font-weight: 700; display: inline; }
-.finding-row dd { display: contents; }
-.count { margin-left: 1ch; }
-.slots {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 3px;
-  margin-top: 0.4rem;
-  max-width: 26rem;
-}
-.slot { aspect-ratio: 1; border: 2px solid var(--ink); }
-.slot.paid { background: var(--paid); border-color: var(--paid); }
-
-.shelf-link {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 1.5rem;
-  padding: 0.6rem 1.25rem;
-  background: var(--ink);
-  color: var(--sun);
-  font-weight: 700;
-  text-decoration: none;
-}
-.shelf-link:hover { background: #2a2a28; text-decoration: none; }
-
-/* ---- auction log ---- */
-.pane-auction {
-  --log: var(--ash);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--t-small);
-}
-.pane-auction.is-focus { --log: var(--paper); }
-.pane-auction .pane-title { color: var(--paper); font-weight: 700; }
-
-/* Nothing in the log can push the grid row taller; it tails into what's left. */
-.log-body {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  contain: size;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+/* Reading sections: a mono label on the left, the words on the right. */
+.section { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--color-rule); }
+.section > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
+.section .body { display: grid; gap: var(--space-24); justify-items: start; }
+h2 { font: var(--type-title); max-width: 22em; text-wrap: balance; }
+.section p { max-width: var(--layout-prose); }
+.lead { font: var(--type-title); }
+@media (min-width: 820px) {
+  .section > .wrap { grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-48); }
 }
 
-.log-line {
-  display: grid;
-  grid-template-columns: 12ch minmax(0, 1fr);
-  column-gap: 1.5ch;
-  font-stretch: 75%;
-  line-height: 1.55;
-  color: var(--log);
-  transition: color 0.4s var(--ease);
-  animation: line-in 0.5s var(--ease) var(--d, 0ms) both;
-}
-.log-line .msg { overflow-wrap: anywhere; }
-/* candidate rows sit under their parent line, full width, so they don't wrap */
-.log-line:has(> .ts:empty) .msg { grid-column: 1 / -1; padding-inline-start: 4ch; }
-.log-line.comment { color: var(--ash); }
-.log-line .ts:empty { display: none; }
-.log-line.comment .msg { padding: 0 0 0 2ch; text-indent: -2ch; }
-.log-line.paid { color: var(--paid); font-weight: 700; }
-.log-head { margin-bottom: 0.25rem; }
+/* A gap in the copy. Loud on purpose so it cannot ship by accident; the deploy command refuses while one is left. */
+.gap { display: inline-block; padding: 14px 18px; border: 2px dashed var(--color-text); border-radius: var(--size-radius-small);
+  font: var(--type-label); letter-spacing: var(--type-label-tracking); text-transform: uppercase; }
 
-@keyframes line-in {
-  from { opacity: 0; transform: translateY(0.5em); }
-}
+.posts { list-style: none; padding: 0; width: 100%; display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.posts a { display: grid; gap: 14px; text-decoration: none; }
+.posts img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--size-radius); background: var(--color-rule); border: 1px solid var(--color-rule);
+  transition: transform var(--motion-fast) var(--motion-ease); }
+.posts a:hover img { transform: translateY(-3px); }
+.posts b { font: var(--type-title); font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem); font-weight: 400; }
+.posts a:hover b, .posts a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; }
 
-/* ---- scrollback: the rest of the session, readable without typing ---- */
-.scrollback {
-  max-width: 76ch;
-  padding: clamp(56px, 8vw, 112px) var(--pad) clamp(56px, 8vw, 96px);
-}
-.sb + .sb { margin-top: clamp(56px, 7vw, 88px); }
-.sb h2 {
-  font-size: var(--t-lead);
-  font-weight: 800;
-  font-stretch: 112.5%;
-  line-height: 1.3;
-  margin-bottom: 1.5rem;
-}
-.sb-ps { color: var(--sun); }
-.sb-note { font-size: var(--t-small); font-weight: 400; font-stretch: 87.5%; color: var(--ash); }
-.sb-p { max-width: 68ch; }
-.sb-p + .sb-p { margin-top: 1rem; }
+.built { list-style: none; padding: 0; width: 100%; border-top: 1px solid var(--color-rule); }
+.built li { display: grid; gap: 6px 24px; padding-block: 20px; border-bottom: 1px solid var(--color-rule); }
+.built a { font: var(--type-title); font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+.built a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.built p { color: var(--color-muted); }
+@media (min-width: 820px) { .built li { grid-template-columns: 240px minmax(0, 1fr); align-items: baseline; } }
 
-.offer, .tools, .contact { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-.offer-row, .tool { display: grid; grid-template-columns: 18ch minmax(0, 1fr); column-gap: 2ch; }
-.offer-row dt, .tool dt { font-weight: 700; color: var(--sun); }
-.tool dt .sb-note { display: block; }
-.tool dd a { white-space: nowrap; }
-.contact { gap: 0.5rem; }
-.contact-row { display: grid; grid-template-columns: 10ch minmax(0, 1fr); column-gap: 2ch; }
-.contact-row dt { color: var(--ash); }
-.contact-row dd { overflow-wrap: anywhere; }
-.contact a { color: var(--sun); }
-.sb-cta { font-size: var(--t-lead); font-weight: 700; max-width: 40ch; }
-.sb-foot { margin-top: clamp(56px, 7vw, 88px); font-size: var(--t-small); color: var(--ash); }
-.sb-foot b { color: var(--paper); }
+footer { padding-block: var(--space-48); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; justify-content: space-between; }
+footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+footer a, footer li > span { display: inline-flex; align-items: center; min-height: 44px; font: var(--type-label); letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--color-muted); text-decoration: none; }
+footer a:hover { color: var(--color-text); }
 
-/* ---- phone: stack hero, Shelf, then a trimmed log ---- */
-@media (max-width: 899px) {
-  .session { display: flex; flex-direction: column; height: auto; min-height: 0; }
-  .ps1-user { display: none; }
-  .headline { font-stretch: 87.5%; }
-  .offer-row, .tool, .contact-row { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
-  .log-body { flex: none; height: calc(6 * 1.55em); }
-  /* The terminal is a desktop thing; on a phone the hero is the poster and a button. */
-  .pane-hero .screen, .pane-hero .inputrow, .pane-hero .hint { display: none; }
-  .hero-actions { display: block; padding-top: 2rem; }
-  /* No pane focus on touch, so nothing dims: a grey Shelf read as switched off. */
-  .pane-hero:not(.is-focus), .pane-shelf:not(.is-focus) { color: var(--ink); }
-  .pane-auction { --log: var(--paper); }
-  /* The windows jump here; land with a little air above the heading. */
-  .sb { scroll-margin-top: 16px; }
-  /* Thumb-sized links: 44px tall, the tool link on its own line. */
-  .tool dd a, .contact a { display: inline-flex; align-items: center; min-height: 44px; }
-  .tool dd a { display: flex; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  /* Phone: words at the top, the field shows below them. */
+  .hero::after { background: linear-gradient(180deg, var(--color-page) 38%, transparent 56%); }
+  .hero-words { justify-content: flex-start; padding-top: var(--space-48); padding-bottom: 46svh; }
 }
-
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pane, .log-line { transition: none; }
-  .log-line { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

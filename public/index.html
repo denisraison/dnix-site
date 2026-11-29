@@ -3,20 +3,24 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>dnix · Denis Santos, independent retail media</title>
-<meta name="description" content="Denis Santos, a Brisbane engineer who spent years building the ad technology behind retail media. Now independent, helping brands understand what their retail media spend got them. Built Shelf Report." />
-<!-- Link unfurl for Slack / LinkedIn / email. Text-only card, no image (v1). -->
+<title>dnix · Denis Santos</title>
+<meta name="description" content="Denis Santos, a software engineer in Brisbane. More output isn't a better outcome." />
 <meta property="og:type" content="profile" />
-<meta property="og:url" content="https://dnix.io" />
-<meta property="og:title" content="dnix · Denis Santos, independent retail media" />
-<meta property="og:description" content="Years building the ad technology behind retail media, now on the brand's side. Independent, not affiliated with any retailer or media network. The site is a working terminal, type around." />
+<meta property="og:url" content="https://dnix.io/" />
+<meta property="og:title" content="dnix · Denis Santos" />
+<meta property="og:description" content="Denis Santos, a software engineer in Brisbane. More output isn't a better outcome." />
 <meta property="og:site_name" content="dnix" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="dnix · Denis Santos, independent retail media" />
-<meta name="twitter:description" content="Brisbane engineer, years building the ad technology behind retail media, now helping brands make sense of their spend. The site is a working terminal, type around." />
+<meta property="og:image" content="https://dnix.io/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="dnix. More output isn't a better outcome." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="dnix · Denis Santos" />
+<meta name="twitter:description" content="Denis Santos, a software engineer in Brisbane. More output isn't a better outcome." />
+<meta name="twitter:image" content="https://dnix.io/og.png" />
 <link rel="canonical" href="https://dnix.io/" />
-<!-- The page is JS-rendered, so this block plus /llms.txt is what raw-HTML
-     crawlers (most AI ones) get. Keep it in sync with js/data.js. -->
+<!-- Mirrors the words on this page, with /llms.txt. Change all three together;
+     tests/site.spec.ts fails when they disagree. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -24,65 +28,132 @@
   "@id": "https://dnix.io/#denis",
   "name": "Denis Santos",
   "jobTitle": "Software Engineer",
-  "description": "Software engineer in Brisbane who spent years building the ad technology at the heart of retail media (real-time ad serving, sub-millisecond decisioning at millions of requests a second, as a Senior Staff Engineer). Now independent, helping brands understand where their retail media spend goes. Built Shelf Report (shelf.dnix.io).",
+  "description": "Denis Santos, a software engineer in Brisbane. More output isn't a better outcome.",
   "url": "https://dnix.io/",
   "email": "mailto:denis@dnix.io",
   "address": { "@type": "PostalAddress", "addressLocality": "Brisbane", "addressCountry": "AU" },
-  "knowsAbout": ["retail media", "ad technology", "sponsored product ads", "ad serving", "retail media measurement", "Go", "TypeScript", "PostgreSQL", "system design"],
   "sameAs": [
     "https://github.com/denisraison",
     "https://www.linkedin.com/in/denisraison"
   ]
 }
 </script>
-<!-- Inline favicon: a prompt on the signal-yellow field, no external request. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%23ffd60a'/%3E%3Ctext%20x='5'%20y='23'%20font-family='monospace'%20font-size='20'%20font-weight='700'%20fill='%230c0c0b'%3E%3E_%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <meta name="theme-color" content="#0c0c0b" />
-<link rel="preload" href="fonts/martian-mono.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="stylesheet" href="styles/base.css" />
-<link rel="stylesheet" href="styles/terminal.css" />
+<link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="styles/tokens.css" />
 <link rel="stylesheet" href="styles/site.css" />
 </head>
-<body>
-  <!-- One tmux session: the hero pane (h1 + a live prompt), the Shelf pane and
-       the auction pane, then the scrollback. Everything is rendered from
-       js/data.js up front and stays in the DOM (crawlable). -->
-  <main class="site" id="site">
-    <div class="session" id="session">
-      <section class="pane pane-hero is-focus" id="pane-hero" aria-label="dnix">
-        <div class="hero-head" id="herohead"></div>
-        <!-- aria-live is set to polite in setReady (terminal.js), after the
-             login lines, so screen readers hear command output only. -->
-        <div class="screen" id="screen"></div>
-        <div class="inputrow" id="inputrow" hidden>
-          <label class="ps1" for="cmdline"><span class="ps1-user">guest@dnix:</span>~$</label>
-          <span class="field">
-            <input id="cmdline" aria-label="terminal input" aria-describedby="hint" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" />
-            <span class="cursor" aria-hidden="true"></span>
-          </span>
-          <button class="enter" id="enter" type="button">email me</button>
-        </div>
-        <p class="hint" id="hint"></p>
-        <div class="hero-actions" id="heroactions"></div>
-      </section>
-      <section class="pane pane-shelf" id="pane-shelf" tabindex="-1" aria-labelledby="shelf-title"></section>
-      <section class="pane pane-auction" id="pane-auction" tabindex="-1" aria-label="auction log, a synthetic replay"></section>
+<body data-surface="paper">
+<main>
+  <!-- 1. Hero. The canvas is decoration (js/ripple.js); every word is HTML. -->
+  <header class="hero" id="hero" data-surface="night">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap brand">
+      <img src="logo/symbol-small.svg" alt="" width="34" height="34" />
+      <img src="logo/wordmark.svg" alt="dnix" width="63" height="26" />
     </div>
-    <div class="scrollback" id="scrollback"></div>
-  </main>
+    <div class="wrap hero-words">
+      <h1>More output isn't <em>a better outcome.</em></h1>
+      <p>Denis Santos, software engineer, Brisbane.</p>
+      <a class="action" href="mailto:denis@dnix.io">Email denis@dnix.io</a>
+    </div>
+  </header>
 
-  <noscript>
-    <p class="noscript">The page is drawn with JavaScript. The plain-text version is at <a href="/llms.txt">/llms.txt</a>, or email <a href="mailto:denis@dnix.io">denis@dnix.io</a>.</p>
-  </noscript>
+  <!-- 2. Who -->
+  <section class="section" id="who" aria-labelledby="who-label">
+    <div class="wrap">
+      <h2 class="label" id="who-label">Who</h2>
+      <div class="body">
+        <p class="lead">I'm Denis Santos, a software engineer in Brisbane.</p>
+        <!-- [?] Denis's words: what he does now and his background, two or three sentences.
+             The old site said: years building ad technology, real-time ad serving, millions of
+             requests a second on a sub-millisecond budget, most recently as a Senior Staff Engineer.
+             Name the role, never an employer. -->
+        <p><span class="gap">[?] what I do now, and my background</span></p>
+      </div>
+    </div>
+  </section>
 
-  <!-- tmux status bar: the windows are the navigation, pinned to the thumb zone. -->
-  <nav class="tmuxbar" aria-label="sections">
-    <span class="tm-sess">[dnix]</span>
-    <div class="tm-windows" id="tmwindows"></div>
-    <span class="tm-prefix" id="tmprefix" hidden>^b</span>
-    <span class="tm-right"><span class="tm-host">guest@dnix.io</span><span id="clock"></span></span>
-  </nav>
+  <!-- 3. The idea -->
+  <section class="section" id="idea" aria-labelledby="idea-label">
+    <div class="wrap">
+      <h2 class="label" id="idea-label">The idea</h2>
+      <div class="body">
+        <!-- [?] Denis's words for the idea. Context only, not copy: AI makes code cheap; deciding
+             what is worth building, with a person in the driver's seat, is the work now. -->
+        <p><span class="gap">[?] the idea, in my words</span></p>
+      </div>
+    </div>
+  </section>
 
-<script type="module" src="js/main.js"></script>
+  <!-- 4. Posts. The post URLs are not known yet (first post goes out Wed 2 Dec 2026), so every
+       card links to the LinkedIn profile for now. Swap each href for the post's own URL once it is live. -->
+  <section class="section" id="posts" aria-labelledby="posts-label">
+    <div class="wrap">
+      <h2 class="label" id="posts-label">Posts</h2>
+      <div class="body">
+        <ul class="posts">
+          <li><a href="https://www.linkedin.com/in/denisraison">
+            <img src="img/post-broke.webp" width="720" height="900" loading="lazy" alt="A field of dots in perfect order with one patch falling apart, and an empty outline where a person should be." />
+            <b>How does it know that it broke?</b><span class="label">On LinkedIn</span></a></li>
+          <li><a href="https://www.linkedin.com/in/denisraison">
+            <img src="img/post-one-part.webp" width="720" height="900" loading="lazy" alt="Six stages of a pipeline in a column. Ship is one of them; the first and the last are marked as decisions a person still makes." />
+            <b>Ship is one part of the complete pipeline.</b><span class="label">On LinkedIn</span></a></li>
+          <li><a href="https://www.linkedin.com/in/denisraison">
+            <img src="img/post-sixty.webp" width="720" height="900" loading="lazy" alt="The number 60 over sixty dots, one for each pull request open in a day, and one yellow diamond for the person who has to decide." />
+            <b>More output isn't a better outcome.</b><span class="label">On LinkedIn</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Talks and workshops. Nothing is booked yet: no talk, client or workshop may be claimed here. -->
+  <section class="section" id="talks" aria-labelledby="talks-label">
+    <div class="wrap">
+      <h2 class="label" id="talks-label">Talks and workshops</h2>
+      <div class="body">
+        <!-- [?] Denis's words: a short, honest invitation to get in touch about a talk or a workshop. -->
+        <p><span class="gap">[?] the invitation, in my words</span></p>
+        <a class="action quiet" href="mailto:denis@dnix.io">Email denis@dnix.io</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Also built -->
+  <section class="section" id="built" aria-labelledby="built-label">
+    <div class="wrap">
+      <h2 class="label" id="built-label">Also built</h2>
+      <div class="body">
+        <ul class="built">
+          <li><a href="https://shelf.dnix.io/?src=dnix">Shelf Report</a>
+            <p>Type your brand and see who bought the sponsored spots on its searches at Coles, Woolworths, Chemist Warehouse and Priceline.</p></li>
+          <li><a href="https://github.com/denisraison/gitknown">gitknown</a>
+            <p>A dashboard for the dozens of worktrees you end up with when coding agents run in parallel.</p></li>
+          <li><a href="https://github.com/denisraison/claude-plugins">claude-plugins</a>
+            <p>The plugins and tooling I run my coding agents with, in the open.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 7. Footer -->
+<footer data-surface="night">
+  <div class="wrap">
+    <div class="brand" style="padding:0">
+      <img src="logo/symbol-small.svg" alt="" width="34" height="34" loading="lazy" />
+      <img src="logo/wordmark.svg" alt="dnix" width="63" height="26" loading="lazy" />
+    </div>
+    <ul>
+      <li><a href="mailto:denis@dnix.io">denis@dnix.io</a></li>
+      <li><a href="https://github.com/denisraison">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/denisraison">LinkedIn</a></li>
+      <li><span>Brisbane</span></li>
+    </ul>
+  </div>
+</footer>
+
+<script type="module" src="js/ripple.js"></script>
 </body>
 </html>
