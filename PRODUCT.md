@@ -8,53 +8,44 @@ web
 
 ## Users
 
-Primary, all from the retail media industry:
+Engineering leads: CTOs, heads of engineering and senior engineers who click through from one of Denis's posts about AI engineering on LinkedIn (from Wed 2 Dec 2026). Usually on a phone, usually with one question: who is this, and is he worth talking to.
 
-- Brand-side buyers at Australian FMCG suppliers (shopper or customer marketing, ecommerce, commercial finance), arriving from Shelf Report (shelf.dnix.io) or a LinkedIn post. They want to know who is behind the free tool before they book a chat.
-- Industry leaders and senior technical people: CEOs, CTOs and principal engineers in retail media and ad tech. They judge Denis as a peer, so the engineering depth has to hold up to someone who has built these systems.
-
-Secondary, not designed for yet: developers who find the open-source tools, and viewers of the dnix TikTok channel (Brazilian Portuguese). The channel has no posted videos yet; revisit at video 16.
+Not designed for: retail media buyers (they have shelf.dnix.io) and viewers of the dnix TikTok channel.
 
 ## Product Purpose
 
-dnix.io is Denis Santos's own site. It answers "who is this person and should I talk to him" for retail media buyers, and turns that into a 20-minute chat by email. Success is a buyer emailing denis@dnix.io or going to Shelf Report.
+dnix.io is Denis Santos's own site, one page. It says who he is and what he thinks about building software with AI, shows the posts, and turns interest into an email. Success is an engineering lead emailing denis@dnix.io.
 
 ## Positioning
 
-An engineer who spent years building the ad technology at the heart of retail media, now working from the brand's side. Independent: doesn't sell media, takes no cut of spend, isn't affiliated with any retailer or media network.
+Pro AI, anti autopilot. More output isn't a better outcome: AI makes code cheap, so deciding what is worth building, with a person in the driver's seat, is the work now. A working software engineer saying this from practice, not a consultant or a course.
 
-## Operating Context
+## One action
 
-Visitors usually come from shelf.dnix.io or LinkedIn, often on a phone. The offer is the same as Shelf's: "You know what you spent. Do you know what you got?", starting with a 20-minute chat with no reports needed. The paid audit behind it is not sold on this page.
+Email denis@dnix.io. The hero has that one link and nothing else to click.
 
 ## Capabilities and Constraints
 
-- The site is a working terminal (ssh boot, commands, tmux bar). Binding: Denis wants the terminal kept.
-- No framework, no build step, no npm. ES modules served as-is from `public/`, typed with JSDoc and `tsc --noEmit`.
-- All copy lives in `public/js/data.js`. `llms.txt` and the JSON-LD in `index.html` mirror it by hand and must stay in sync; Playwright tests guard this.
-- Content must stay readable without typing: the page renders in the DOM for crawlers even under the full terminal.
+- One page. No terminal (dropped 29 Nov 2026), no blog, no pricing.
+- No framework, no build step, no npm. `public/` is served as-is; the one script is a plain ES module typed with JSDoc and checked by `tsc --noEmit`.
+- The words are HTML in `public/index.html`. The hero effect is decoration and the page reads the same with JavaScript off.
+- `public/llms.txt` and the JSON-LD in `index.html` mirror the words by hand. Playwright tests fail when they disagree.
+- A gap in the copy is marked `[?]` on the page. `nix run .#deploy` refuses to ship while one is left.
 - Cloudflare Pages, deployed with `nix run .#deploy`.
 
 ## Brand Commitments
 
-- Name: dnix, "my name said fast". Lives on the same domain as Shelf Report (shelf.dnix.io).
-- English, first person, plain and direct. No em dashes, no unsupported claims, no invented testimonials.
+- Name: dnix, "my name said fast". The look is the dnix design system (see DESIGN.md).
+- English, first person, plain and direct. Only Denis's own words: no invented claims, slogans or testimonials. No em dashes.
 - Names the role, never an employer, current or past.
-- The "who" wording mirrors Shelf Report's "Who's behind this" block; change both together.
+- Nothing is booked yet: the page must not claim a talk, a client or a workshop.
 
 ## Evidence on Hand
 
-- Shelf Report, live at shelf.dnix.io: Dairy and Personal care, across Coles, Woolworths, Chemist Warehouse and Priceline.
+- The LinkedIn posts (the cards link to the profile until each post has its own URL).
+- Shelf Report, live at shelf.dnix.io, as something he built. One line; it keeps its own site.
 - Open-source tools: github.com/denisraison/gitknown, github.com/denisraison/claude-plugins.
-- No clients, testimonials, case studies or pricing to show yet. Do not invent them.
-
-## Product Principles
-
-- The buyer's question first, the engineer second.
-- One action: email for 20 minutes, or go check your brand at Shelf.
-- Say only what can be backed. No numbers on the page that aren't sourced.
-- What you see is what ships: view source is part of the pitch.
 
 ## Accessibility & Inclusion
 
-WCAG AA contrast. Full keyboard use of the terminal and the page. The boot animation respects `prefers-reduced-motion`. No sideways scroll at 390px.
+WCAG AA contrast. Every link reachable by keyboard with a visible focus ring, targets at least 44px. No sideways scroll at 390px. Under `prefers-reduced-motion` the hero draws one still frame.

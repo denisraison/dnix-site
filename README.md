@@ -2,71 +2,55 @@
 
 My personal site. dnix is just my name said fast.
 
-It's a real terminal, laid out like a tmux session. The big yellow pane is who
-I am and the prompt, already filled in with `mail denis@dnix.io`, so Enter
-emails me. On the right, one pane replays a made-up sponsored-search auction
-and the other shows a real Shelf Report finding. Click a pane, or Ctrl-b then
-an arrow, to move focus; Esc comes back to the prompt. You can type `help`,
-`whoami`, `work`, `tools`, `contact` and the rest. Everything the commands
-print is also on the page below the first screen, from the same content, so I
-only write the copy once and it can't go out of sync.
+One page for engineering leads who click through from my posts about AI
+engineering: who I am, the idea, the posts, and one thing to do, which is email
+me. The top of the page is a dot field you can tap; each tap sends a ripple out
+and the dots behind it settle into the dnix symbol.
 
 Live at https://dnix.io.
 
 ## Why it's built this way
 
-No framework and no build step. Nothing to install. It's just ES modules the
-browser loads directly. I wanted the source to be readable, since half the
-point of the site is showing how I work, and a build pipeline would bury that
-under generated output. So what you see in `public/` is exactly what ships.
+No framework and no build step. Nothing to install. What you see in `public/`
+is exactly what ships.
 
-It's still fully typed. I write JSDoc on the plain JS and run `tsc --noEmit`
-with strict on to check it (`tsconfig.json`). I want the type safety, I just
-don't need tsc to emit anything, the browser runs the source as-is.
+The words are plain HTML, so the page reads the same with JavaScript off. The
+only script is the hero effect, and it's decoration. It's one fragment shader
+on plain WebGL, about 150 lines, no library. I write JSDoc on it and run
+`tsc --noEmit` with strict on to check it (`tsconfig.json`).
 
 ```
 public/               exactly what ships, nothing else
-  index.html          the markup shell + JSON-LD
-  fonts/              Martian Mono, self-hosted (OFL), same face as Shelf Report
-  robots.txt          points at the sitemap
-  sitemap.xml         one URL
-  llms.txt            the content as markdown, for AI crawlers
+  index.html          every word on the page + JSON-LD
+  llms.txt            the same words as markdown, for AI crawlers
+  og.png              the link preview image, 1200x630
+  favicon.svg         the small cut of the symbol
+  robots.txt, sitemap.xml
+  fonts/              Instrument Serif, Inter Tight, Martian Mono, self-hosted (OFL)
+  logo/               the dnix symbol and wordmark
+  img/                the three post images
   styles/
-    base.css          tokens, the font, utilities
-    terminal.css      the prompt and the tmux status bar
-    site.css          the panes and the scrollback under them
+    tokens.css        the dnix design tokens, a copy (see DESIGN.md)
+    site.css          the page
   js/
-    data.js           all the content, the only file I touch for copy changes
-    terminal.js       the shell engine: print, input, history, tab-complete
-    commands.js       the commands, reading from data.js
-    boot.js           the ssh login sequence
-    tmux.js           the status bar: clickable window numbers, clock
-    panes.js          pane focus: click, Ctrl-b, Esc
-    site.js           renders the panes and the scrollback
-    main.js           wires it all together
-    util.js           escaping, delay, byId, the reduced-motion check
+    ripple.js         the hero effect
+og/og.html            source of og.png, not shipped
 tests/                Playwright, run against the real served page
 ```
 
-The modules stay in their lanes. `terminal.js` doesn't know what content it's
-printing. `commands.js` and `site.js` don't touch input handling. `data.js`
-doesn't know anything about how it gets rendered. The list of commands lives in
-one spot (`NAV` in `data.js`) and both the `help` output and the tmux bar read
-from it, so they can't drift apart.
+## Changing the words
 
-## Crawlers
+Edit `public/index.html`, then make the same change in `public/llms.txt` and,
+if it touches the description, the JSON-LD and meta tags at the top of
+`index.html`. The tests fail if the three disagree.
 
-A terminal that waits for you to type is invisible to Google and the AI
-crawlers, so I made the content reachable a few ways. There's JSON-LD in the
-head, and `llms.txt` for anything that fetches raw HTML without running JS
-(most AI crawlers). The panes and the scrollback render on load, before anyone
-types, so anything that does run JS still indexes everything. `llms.txt` is the one copy I keep by hand, so when I change wording
-in `data.js` I update it too.
+Anything I haven't written yet is marked `[?]` on the page, with an HTML
+comment next to it saying what goes there. Deploy refuses to run while a `[?]`
+is left.
 
 ## Run it
 
-Any static server pointed at `public/`. ES modules won't load over `file://`,
-so you do need a server:
+Any static server pointed at `public/`:
 
 ```bash
 nix run .#serve        # or: python3 -m http.server 8000 --directory public
@@ -81,15 +65,16 @@ End-to-end with Playwright. It's installed system-wide here, so no node_modules:
 playwright test
 ```
 
-Covers the login, Enter on the prefilled prompt opening a mailto, typing
-commands, tab completion, history, the tmux bar, `exit` (it logs out and back
-in clean), pane focus with Ctrl-b and Esc, the crawler content being present
-and agreeing with the page, and no sideways scroll on a phone.
+Covers the hero and its one action, the page with JavaScript off, keyboard
+order, the post cards, `llms.txt` and the JSON-LD agreeing with the page, the
+link preview image, no sideways scroll and loaded fonts at 390, 820 and 1440
+wide, and the effect pausing off screen and standing still under reduced
+motion.
 
 Typecheck:
 
 ```bash
-nix flake check       # or: tsc --noEmit
+nix flake check       # or: nix develop -c tsc --noEmit
 ```
 
 ## Deploy
@@ -97,5 +82,5 @@ nix flake check       # or: tsc --noEmit
 Cloudflare Pages, straight upload:
 
 ```bash
-nix run .#deploy       # or: wrangler pages deploy public --project-name dnix
+nix run .#deploy
 ```
