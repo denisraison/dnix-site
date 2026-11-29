@@ -1,250 +1,162 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
-// The login prints two ssh lines and then shows the prompt, prefilled with
-// `mail denis@dnix.io`. "Wait for the input" is "wait for the login".
-async function bootedTerminal(page) {
-  await page.goto('/');
-  const input = page.locator('#cmdline');
-  await expect(input).toBeVisible({ timeout: 15000 });
-  return input;
+const HEADLINE = "More output isn't a better outcome.";
+const EMAIL = 'denis@dnix.io';
+const WIDTHS = [390, 820, 1440];
+
+const html = readFileSync('public/index.html', 'utf8');
+const llms = readFileSync('public/llms.txt', 'utf8');
+const text = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
+
+// Console errors and failed requests, collected from before the page loads.
+function watch(page: Page) {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') { problems.push(m.text()); } });
+  page.on('response', (r) => { if (r.status() >= 400) { problems.push(`${r.status()} ${r.url()}`); } });
+  return problems;
 }
 
-// On a phone there is no shell: the hero is the poster and a mail link.
-async function phoneHero(page) {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the hero says who, the headline and one action: email', async ({ page }) => {
   await page.goto('/');
-  const mail = page.locator('.hero-mail');
-  await expect(mail).toBeVisible();
-  return mail;
-}
-
-test('boots through the ssh login into a live, prefilled prompt', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await expect(page.locator('#screen')).toContainText('ssh guest@dnix.io');
-  await expect(page.locator('#screen')).toContainText('Last login:');
-  await expect(input).toBeFocused();
-  await expect(input).toHaveValue('mail denis@dnix.io');
+  await expect(page.locator('h1')).toHaveText(HEADLINE);
+  await expect(page.locator('.hero p')).toContainText('Denis Santos');
+  const actions = page.locator('.hero a');
+  await expect(actions).toHaveCount(1);
+  await expect(actions).toHaveAttribute('href', `mailto:${EMAIL}`);
 });
 
-test('Enter on the prefilled prompt opens a mailto', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  // Catch the mail link's click before the browser hands it to a mail app.
-  await page.evaluate(() => {
-    document.addEventListener('click', (e) => {
-      const a = (e.target as HTMLElement).closest('a[href^="mailto:"]');
-      if (a) {
-        e.preventDefault();
-        (window as any).__mailto = a.getAttribute('href');
-      }
-    }, true);
-  });
-  await input.press('Enter');
-  await expect.poll(() => page.evaluate(() => (window as any).__mailto))
-    .toBe('mailto:denis@dnix.io?subject=20%20minutes');
-  // The prompt offers it again for next time.
-  await expect(input).toHaveValue('mail denis@dnix.io');
-});
-
-test('typing replaces the prefill and runs commands', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await input.pressSequentially('projects');
-  await expect(input).toHaveValue('projects');
-  await input.press('Enter');
-  const screen = page.locator('#screen');
-  await expect(screen).toContainText('gitknown');
-  await expect(screen).toContainText('shelf.dnix.io');
-});
-
-test('tab completes command names', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await input.pressSequentially('who');
-  await input.press('Tab');
-  await expect(input).toHaveValue('whoami');
-});
-
-test('history recalls the last command', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await input.pressSequentially('stack');
-  await input.press('Enter');
-  await input.press('ArrowUp');
-  await expect(input).toHaveValue('stack');
-});
-
-test('tmux windows run their command and take the active mark', async ({ page }) => {
-  await bootedTerminal(page);
-  await page.locator('.tm-win', { hasText: '1:work' }).click();
-  await expect(page.locator('#screen')).toContainText('working with me');
-  await expect(page.locator('.tm-win.active .tm-cmd')).toHaveText('1:work*');
-  await expect(page.locator('#pane-hero')).toHaveClass(/is-session/);
-});
-
-test('unknown commands fail politely', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await input.pressSequentially('vim');
-  await input.press('Enter');
-  await expect(page.locator('#screen')).toContainText('command not found: vim');
-});
-
-test('exit logs out, clears, and logs back in', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await input.pressSequentially('exit');
-  await input.press('Enter');
-  const screen = page.locator('#screen');
-  await expect(screen).toContainText('Connection to dnix.io closed.');
-
-  // The screen wipes and the login replays on a clean screen.
-  await expect(screen).not.toContainText('Connection to dnix.io closed.');
-  await expect(screen).toContainText('ssh guest@dnix.io');
-  await expect(input).toHaveValue('mail denis@dnix.io');
-});
-
-test('ctrl-b moves pane focus, esc comes back to the prompt', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  await expect(page.locator('#pane-hero')).toHaveClass(/is-focus/);
-
-  await page.keyboard.press('Control+b');
-  await page.keyboard.press('o');
-  await expect(page.locator('#pane-shelf')).toHaveClass(/is-focus/);
-  await expect(page.locator('#pane-hero')).not.toHaveClass(/is-focus/);
-
-  await page.keyboard.press('Control+b');
-  await page.keyboard.press('ArrowUp');
-  await expect(page.locator('#pane-auction')).toHaveClass(/is-focus/);
-
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#pane-hero')).toHaveClass(/is-focus/);
-  await expect(input).toBeFocused();
-});
-
-// The page is the only crawlable text, so it's rendered up front and needs no
-// typing: the h1, the finding, the synthetic label and the scrollback.
-test('renders the page content without typing', async ({ page }) => {
+test('the sections come in order', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('I built the machine that picks which ad you see.');
-  await expect(page.locator('#site .sb-p').first()).toContainText('Denis Santos');
-  await expect(page.locator('#pane-shelf')).toContainText('10 of 12 sponsored');
-  await expect(page.locator('#pane-shelf a')).toHaveAttribute('href', 'https://shelf.dnix.io/?src=dnix');
-  await expect(page.locator('#pane-auction')).toContainText('# replay: synthetic example. made-up brands, not retailer data');
-  for (const id of ['whoami', 'work', 'tools', 'contact']) {
-    await expect(page.locator(`#sb-${id}`)).toBeAttached();
+  await expect(page.locator('main h2')).toHaveText(['Who', 'The idea', 'Posts', 'Talks and workshops', 'Also built']);
+});
+
+test('the words are readable with JavaScript off', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.hero a')).toBeVisible();
+  await expect(page.getByText("I'm Denis Santos, a software engineer in Brisbane.")).toBeVisible();
+  await expect(page.locator('.posts a')).toHaveCount(3);
+  await expect(page.locator('.built a')).toHaveCount(3);
+  await expect(page.locator('footer')).toContainText('Brisbane');
+  await context.close();
+});
+
+test('the first Tab stop is the email action, and every link can be reached', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.hero a')).toBeFocused();
+  const links = await page.locator('a').count();
+  for (let i = 1; i < links; i++) { await page.keyboard.press('Tab'); }
+  await expect(page.locator('footer a').last()).toBeFocused();
+});
+
+test('post cards show their images and link to LinkedIn', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('.posts a');
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
+    await expect(card).toHaveAttribute('href', 'https://www.linkedin.com/in/denisraison');
+    const img = card.locator('img');
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute('alt', /.{20,}/);
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   }
 });
 
-test('serves the static crawler files', async ({ request }) => {
-  for (const [path, marker] of [
-    ['/llms.txt', 'Denis Santos'],
-    ['/robots.txt', 'Sitemap: https://dnix.io/sitemap.xml'],
-    ['/sitemap.xml', '<loc>https://dnix.io/</loc>'],
-  ]) {
-    const res = await request.get(path);
-    expect(res.status(), path).toBe(200);
-    expect(await res.text(), path).toContain(marker);
-  }
-});
-
-// The crawler surface (llms.txt, JSON-LD) is hand-mirrored from data.js. This
-// guards the mirrors against the drift a code review caught once: a
-// "Guardians Gamers" typo and an email/name mismatch shipping to crawlers.
-test('crawler surface agrees with the rendered site', async ({ page, request }) => {
+test('nothing on the page claims a talk, a client or a workshop yet', async ({ page }) => {
   await page.goto('/');
-  const shelfName = await page.locator('#shelf-title').textContent();
-  const headline = await page.locator('h1').innerText();
-  const html = await page.content();
-  const llms = await (await request.get('/llms.txt')).text();
-
-  // The live product must be named identically across page, llms.txt, JSON-LD.
-  expect(shelfName, 'rendered page').toBe('Shelf Report');
-  expect(llms, 'llms.txt').toContain('Shelf Report');
-  expect(html).toContain('Shelf Report');
-  // The headline and the finding say the same thing in both places.
-  expect(llms).toContain(headline.replace(/\s+/g, ' ').trim());
-  expect(llms).toContain('Coles: 10 of 12 sponsored');
-  expect(llms).toContain('Woolworths: 6 of 12 sponsored');
-  // The old typo must not resurface anywhere on the crawler surface.
-  expect(llms).not.toContain('Guardians Gamers');
-  expect(html).not.toContain('Guardians Gamers');
-
-  // One email everywhere, no stale gmail.
-  expect(llms).toContain('denis@dnix.io');
-  expect(html).toContain('mailto:denis@dnix.io');
-  expect(html).not.toContain('deeraison@gmail.com');
+  // The talks section is a gap marker and an email link until Denis writes it.
+  await expect(page.locator('#talks a')).toHaveAttribute('href', `mailto:${EMAIL}`);
+  await expect(page.locator('#talks .body > *')).toHaveCount(2);
 });
 
-test('has no horizontal overflow on a phone viewport', async ({ page }) => {
-  await phoneHero(page);
-  await page.locator('.tm-win', { hasText: 'tools' }).click();
-  const overflows = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(overflows).toBe(false);
-});
-
-// The terminal is a scroll area inside the page. It must hand the wheel on to
-// the page once it has nothing left to scroll, or the page below is unreachable.
-test('the wheel over the terminal scrolls the page', async ({ page }) => {
-  const input = await bootedTerminal(page);
-  /** @param {import('@playwright/test').Page} p */
-  const wheelOverScreen = async (p) => {
-    const box = await p.locator('#screen').boundingBox();
-    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    // two gestures: Chromium latches one burst to the inner scroller
-    for (const pause of [700, 0]) {
-      for (let i = 0; i < 6; i++) {
-        await p.mouse.wheel(0, 300);
-        await p.waitForTimeout(50);
-      }
-      await p.waitForTimeout(pause);
+test('llms.txt carries the same words as the page', async ({ page }) => {
+  await page.goto('/');
+  const flat = text(llms);
+  for (const sel of ['h1', '#who .lead', '.posts b', '.built a', '.built p', '.gap']) {
+    for (const el of await page.locator(sel).all()) {
+      expect(flat, `llms.txt is missing "${text(await el.textContent())}"`).toContain(text(await el.textContent()));
     }
-  };
-
-  await wheelOverScreen(page);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-
-  await input.fill('whoami');
-  await input.press('Enter');
-  await page.evaluate(() => scrollTo(0, 0));
-  await wheelOverScreen(page);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-});
-
-// On the stacked phone layout the windows navigate: they jump to their section
-// below and leave the hero, and its email button, alone.
-test('phone: windows jump to their section instead of printing', async ({ page }) => {
-  const mail = await phoneHero(page);
-  const enterTop = await mail.evaluate((el) => el.getBoundingClientRect().top + scrollY);
-
-  for (const name of ['work', 'contact']) {
-    await page.locator('.tm-win', { hasText: name }).click();
-    // at the top of the screen, or as close as the end of the page allows
-    await expect.poll(() => page.locator(`#sb-${name}`).evaluate((el) => {
-      const atEnd = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
-      return Math.abs(el.getBoundingClientRect().top) < 40 || atEnd;
-    })).toBe(true);
-    await expect(page.locator('.tm-win.active')).toContainText(name);
   }
-  await expect(page.locator('#screen')).not.toContainText('working with me');
-  const enterTopAfter = await mail.evaluate((el) => el.getBoundingClientRect().top + scrollY);
-  expect(enterTopAfter).toBe(enterTop);
-});
-
-test('phone: links are thumb-sized', async ({ page }) => {
-  await phoneHero(page);
-  const heights = await page.locator('.hero-mail, .tool dd a, .contact a, .shelf-link').evaluateAll(
-    (els) => els.map((el) => el.getBoundingClientRect().height),
-  );
-  expect(heights.length).toBeGreaterThan(0);
-  for (const h of heights) {
-    expect(h).toBeGreaterThanOrEqual(44);
+  for (const href of await page.locator('.built a, footer a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))) {
+    expect(flat, `llms.txt is missing ${href}`).toContain(href.replace('mailto:', ''));
   }
 });
 
-test('phone: no shell in the hero, a real mail link and plain labels instead', async ({ page }) => {
-  const mail = await phoneHero(page);
-  await expect(mail).toHaveAttribute('href', 'mailto:denis@dnix.io?subject=20%20minutes');
-  await expect(page.locator('#cmdline')).toBeHidden();
-  await expect(page.locator('#screen')).toBeHidden();
-  await expect(page.locator('#hint')).toBeHidden();
-  await expect(page.locator('.tm-sess')).toBeHidden();
-  const labels = await page.locator('.tm-win .tm-label').allInnerTexts();
-  expect(labels).toEqual(['about', 'work', 'tools', 'contact']);
+test('llms.txt has no section the page lacks', async ({ page }) => {
+  await page.goto('/');
+  const onPage = (await page.locator('main h2').allTextContents()).map(text);
+  const inFile = [...llms.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  expect(inFile).toEqual([...onPage, 'Contact']);
+});
+
+test('the JSON-LD and the meta tags agree with the page', async ({ page }) => {
+  await page.goto('/');
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(ld.name).toBe('Denis Santos');
+  expect(ld.email).toBe(`mailto:${EMAIL}`);
+  expect(ld.description).toContain(HEADLINE);
+  expect(ld.address.addressLocality).toBe('Brisbane');
+  const footer = await page.locator('footer a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const url of ld.sameAs) { expect(footer).toContain(url); }
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(description).toBe(ld.description);
+  expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBe(description);
+  expect(text(llms)).toContain(description ?? 'missing');
+});
+
+test('the link preview image exists at 1200 by 630', async ({ page, request }) => {
+  await page.goto('/');
+  const url = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(url).toBe('https://dnix.io/og.png');
+  const png = await (await request.get('/og.png')).body();
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(630);
+});
+
+test('no em dashes in what ships', () => {
+  for (const [name, body] of [['index.html', html], ['llms.txt', llms]]) {
+    expect(body, name).not.toContain('—');
+  }
+});
+
+for (const width of WIDTHS) {
+  test(`at ${width}px: no sideways scroll, fonts loaded, no console errors`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const font of ["400 48px 'Instrument Serif'", "400 17px 'Inter Tight'", "600 12px 'Martian Mono'"]) {
+      expect(await page.evaluate((f) => document.fonts.check(f), font), font).toBe(true);
+    }
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('the hero effect runs, and pauses once the hero is off screen', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('.hero canvas');
+  await expect(canvas).toHaveAttribute('data-state', 'running');
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-state', 'paused');
+});
+
+test('reduced motion gets one still frame', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('/');
+  const canvas = page.locator('.hero canvas');
+  await expect(canvas).toHaveAttribute('data-state', 'still');
+  // Two captures a moment apart are the same picture.
+  const first = await canvas.screenshot();
+  await page.waitForTimeout(400);
+  expect((await canvas.screenshot()).equals(first)).toBe(true);
+  await context.close();
 });
