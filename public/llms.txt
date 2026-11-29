@@ -43,7 +43,7 @@ Email denis@dnix.io
 
 - [Shelf Report](https://shelfreport.com.au/?src=dnix): Type your brand and see who bought the sponsored spots on its searches at Coles, Woolworths, Chemist Warehouse and Priceline.
 - [gitknown](https://github.com/denisraison/gitknown): A dashboard for the dozens of worktrees you end up with when coding agents run in parallel.
-- [claude-plugins](https://github.com/denisraison/claude-plugins): The plugins and tooling I run my coding agents with, in the open.
+- [skills](https://github.com/denisraison/skills): The agent skills I run my coding agents with, in the open.
 
 ## Contact
 

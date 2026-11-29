@@ -45,7 +45,7 @@ Email denis@dnix.io. The hero has that one link and nothing else to click.
 
 - The LinkedIn posts (the cards link to the profile until each post has its own URL).
 - Shelf Report, as something he built: one line and two real screenshots. It keeps its own site (shelf.dnix.io redirects to shelfreport.com.au).
-- Open-source tools: github.com/denisraison/gitknown, github.com/denisraison/claude-plugins.
+- Open-source tools: github.com/denisraison/gitknown, github.com/denisraison/skills.
 
 ## Accessibility & Inclusion
 
