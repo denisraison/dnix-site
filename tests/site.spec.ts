@@ -29,7 +29,7 @@ test('the hero says who, the headline and one action: email', async ({ page }) =
 
 test('the sections come in order', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main h2')).toHaveText(['Who', 'The idea', 'Posts', 'Talks and workshops', 'Also built']);
+  await expect(page.locator('main h2')).toHaveText(['Who', 'The idea', 'Posts', 'Also built', 'Talks and workshops']);
 });
 
 test('the words are readable with JavaScript off', async ({ browser }) => {
@@ -145,7 +145,7 @@ for (const width of WIDTHS) {
 
 test('every section is led by a picture', async ({ page }) => {
   await page.goto('/');
-  for (const [section, picture] of [['#who', '.pipeline'], ['#idea', '.flow img'], ['#posts', '.posts img'], ['#talks', '.plate img'], ['#built', '.window img']]) {
+  for (const [section, picture] of [['#who', '.pipeline'], ['#idea', '.flow img'], ['#posts', '.posts img'], ['#built', '.window img'], ['#talks', '.sign']]) {
     await expect(page.locator(`${section} ${picture}`).first(), section).toBeAttached();
   }
   // And none is a pile of text: a label, then at most two short lines.
@@ -156,8 +156,8 @@ test('every section is led by a picture', async ({ page }) => {
 
 test('images below the hero are WebP, sized, lazy and described', async ({ page }) => {
   await page.goto('/');
-  const imgs = page.locator('main section img');
-  expect(await imgs.count()).toBe(8);
+  const imgs = page.locator('main section img:not(.sign)');
+  expect(await imgs.count()).toBe(7);
   for (const img of await imgs.all()) {
     await expect(img).toHaveAttribute('src', /\.webp$/);
     await expect(img).toHaveAttribute('width', /^\d+$/);
