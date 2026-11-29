@@ -60,31 +60,46 @@
     </div>
   </header>
 
-  <!-- 2. Who -->
+  <!-- 2. Who. The picture is how he works, in the stages his launch week post names. -->
   <section class="section" id="who" aria-labelledby="who-label">
-    <div class="wrap">
-      <h2 class="label" id="who-label">Who</h2>
-      <div class="body">
+    <div class="wrap split">
+      <div class="words">
+        <h2 class="label" id="who-label">Who</h2>
         <p class="lead">I'm Denis Santos, a software engineer in Brisbane.</p>
-        <!-- [?] Denis's words: what he does now and his background, two or three sentences.
+        <!-- [?] Denis's words: what he does now and his background, one or two short lines.
              The old site said: years building ad technology, real-time ad serving, millions of
              requests a second on a sub-millisecond budget, most recently as a Senior Staff Engineer.
              Name the role, never an employer. -->
         <p><span class="gap">[?] what I do now, and my background</span></p>
       </div>
+      <figure class="sheet" aria-label="The pipeline, six stages. A person decides at the first and the last.">
+        <svg width="0" height="0" aria-hidden="true"><symbol id="taper" viewBox="0 0 150 16"><circle cx="8" cy="8" r="7"/><circle cx="29" cy="8" r="6.1"/><circle cx="49" cy="8" r="5.2"/><circle cx="68" cy="8" r="4.3"/><circle cx="86" cy="8" r="3.5"/><circle cx="103" cy="8" r="2.7"/><circle cx="119" cy="8" r="2"/><circle cx="134" cy="8" r="1.4"/><circle cx="146" cy="8" r="1"/></symbol></svg>
+        <ol class="pipeline">
+          <li class="person"><span class="label">01 / we still drive</span><b>What is worth building</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+          <li><span class="label">02</span><b>Build</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+          <li><span class="label">03</span><b>Fast tests that prove it</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+          <li><span class="label">04</span><b>Review rules and patterns</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+          <li><span class="label">05</span><b>Ship</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+          <li class="person"><span class="label">06 / we still drive</span><b>Did it break? Roll back?</b><svg aria-hidden="true"><use href="#taper"/></svg></li>
+        </ol>
+      </figure>
     </div>
   </section>
 
-  <!-- 3. The idea -->
-  <section class="section" id="idea" aria-labelledby="idea-label">
-    <div class="wrap">
+  <!-- 3. The idea. Full width, night. The picture under the canvas is the still version; js/flow.js
+       draws the live one over it. -->
+  <section class="band" id="idea" data-surface="night" aria-labelledby="idea-label">
+    <div class="wrap words">
       <h2 class="label" id="idea-label">The idea</h2>
-      <div class="body">
-        <!-- [?] Denis's words for the idea. Context only, not copy: AI makes code cheap; deciding
-             what is worth building, with a person in the driver's seat, is the work now. -->
-        <p><span class="gap">[?] the idea, in my words</span></p>
-      </div>
+      <!-- [?] Denis's words for the idea, one or two short lines. Context only, not copy: AI makes code
+           cheap; deciding what is worth building, with a person in the driver's seat, is the work now. -->
+      <p><span class="gap">[?] the idea, in my words</span></p>
     </div>
+    <div class="flow" id="flow">
+      <img src="img/idea-in-order.webp" width="1600" height="600" loading="lazy" alt="A loose cloud of dots on the left narrows into one yellow diamond and leaves on the right as even rows of dots." />
+      <canvas aria-hidden="true"></canvas><i aria-hidden="true"></i>
+    </div>
+    <div class="wrap legend label"><span>Output</span><span>One decision</span><span>Outcome</span></div>
   </section>
 
   <!-- 4. Posts. The post URLs are not known yet (first post goes out Wed 2 Dec 2026), so every
@@ -92,48 +107,63 @@
   <section class="section" id="posts" aria-labelledby="posts-label">
     <div class="wrap">
       <h2 class="label" id="posts-label">Posts</h2>
-      <div class="body">
-        <ul class="posts">
-          <li><a href="https://www.linkedin.com/in/denisraison">
-            <img src="img/post-broke.webp" width="720" height="900" loading="lazy" alt="A field of dots in perfect order with one patch falling apart, and an empty outline where a person should be." />
-            <b>How does it know that it broke?</b><span class="label">On LinkedIn</span></a></li>
-          <li><a href="https://www.linkedin.com/in/denisraison">
-            <img src="img/post-one-part.webp" width="720" height="900" loading="lazy" alt="Six stages of a pipeline in a column. Ship is one of them; the first and the last are marked as decisions a person still makes." />
-            <b>Ship is one part of the complete pipeline.</b><span class="label">On LinkedIn</span></a></li>
-          <li><a href="https://www.linkedin.com/in/denisraison">
-            <img src="img/post-sixty.webp" width="720" height="900" loading="lazy" alt="The number 60 over sixty dots, one for each pull request open in a day, and one yellow diamond for the person who has to decide." />
-            <b>More output isn't a better outcome.</b><span class="label">On LinkedIn</span></a></li>
-        </ul>
-      </div>
+      <ul class="posts">
+        <li><a href="https://www.linkedin.com/in/denisraison">
+          <img src="img/post-broke.webp" width="720" height="900" loading="lazy" alt="A field of dots in perfect order with one patch falling apart, and an empty outline where a person should be." />
+          <b>How does it know that it broke?</b><span class="label">On LinkedIn</span></a></li>
+        <li><a href="https://www.linkedin.com/in/denisraison">
+          <img src="img/post-one-part.webp" width="720" height="900" loading="lazy" alt="Six stages of a pipeline in a column. Ship is one of them; the first and the last are marked as decisions a person still makes." />
+          <b>Ship is one part of the complete pipeline.</b><span class="label">On LinkedIn</span></a></li>
+        <li><a href="https://www.linkedin.com/in/denisraison">
+          <img src="img/post-sixty.webp" width="720" height="900" loading="lazy" alt="The number 60 over sixty dots, one for each pull request open in a day, and one yellow diamond for the person who has to decide." />
+          <b>More output isn't a better outcome.</b><span class="label">On LinkedIn</span></a></li>
+      </ul>
     </div>
   </section>
 
   <!-- 5. Talks and workshops. Nothing is booked yet: no talk, client or workshop may be claimed here. -->
   <section class="section" id="talks" aria-labelledby="talks-label">
-    <div class="wrap">
-      <h2 class="label" id="talks-label">Talks and workshops</h2>
-      <div class="body">
-        <!-- [?] Denis's words: a short, honest invitation to get in touch about a talk or a workshop. -->
+    <div class="wrap split flip">
+      <div class="words">
+        <h2 class="label" id="talks-label">Talks and workshops</h2>
+        <!-- [?] Denis's words: a short, honest invitation to get in touch about a talk or a workshop,
+             one or two short lines. -->
         <p><span class="gap">[?] the invitation, in my words</span></p>
         <a class="action quiet" href="mailto:denis@dnix.io">Email denis@dnix.io</a>
       </div>
+      <figure class="plate">
+        <img src="img/talks-team.webp" width="1400" height="1050" loading="lazy" alt="A dark field of dots with four yellow diamonds. Around each one the dots grow, and the four patches meet." />
+      </figure>
     </div>
   </section>
 
-  <!-- 6. Also built -->
+  <!-- 6. Also built. Real screenshots: Shelf Report live on 29 Nov 2026, gitknown running on example
+       worktrees made for the picture. -->
   <section class="section" id="built" aria-labelledby="built-label">
     <div class="wrap">
       <h2 class="label" id="built-label">Also built</h2>
-      <div class="body">
-        <ul class="built">
-          <li><a href="https://shelf.dnix.io/?src=dnix">Shelf Report</a>
-            <p>Type your brand and see who bought the sponsored spots on its searches at Coles, Woolworths, Chemist Warehouse and Priceline.</p></li>
-          <li><a href="https://github.com/denisraison/gitknown">gitknown</a>
-            <p>A dashboard for the dozens of worktrees you end up with when coding agents run in parallel.</p></li>
-          <li><a href="https://github.com/denisraison/claude-plugins">claude-plugins</a>
-            <p>The plugins and tooling I run my coding agents with, in the open.</p></li>
-        </ul>
-      </div>
+      <ul class="built">
+        <li>
+          <div class="words"><a href="https://shelfreport.com.au/?src=dnix">Shelf Report</a>
+            <p>Type your brand and see who bought the sponsored spots on its searches at Coles, Woolworths, Chemist Warehouse and Priceline.</p></div>
+          <div class="pair">
+            <figure class="window"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>shelfreport.com.au</span></div>
+              <img src="img/shelf-home.webp" width="1440" height="900" loading="lazy" alt="The Shelf Report home page, with an example of sponsored results on a supermarket search." /></figure>
+            <figure class="window"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>shelfreport.com.au/check?q=milk</span></div>
+              <img src="img/shelf-result.webp" width="1440" height="900" loading="lazy" alt="A Shelf Report result for the search milk: the top results at Coles and at Woolworths, with the sponsored ones marked." /></figure>
+          </div>
+        </li>
+        <li class="split flip">
+          <div class="words"><a href="https://github.com/denisraison/gitknown">gitknown</a>
+            <p>A dashboard for the dozens of worktrees you end up with when coding agents run in parallel.</p></div>
+          <figure class="window"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8484</span></div>
+            <img src="img/gitknown.webp" width="1440" height="640" loading="lazy" alt="gitknown showing three worktrees with changes, the changed files of one, and a side by side diff of a Go file." /></figure>
+        </li>
+        <li>
+          <div class="words"><a href="https://github.com/denisraison/claude-plugins">claude-plugins</a>
+            <p>The plugins and tooling I run my coding agents with, in the open.</p></div>
+        </li>
+      </ul>
     </div>
   </section>
 </main>
@@ -155,5 +185,6 @@
 </footer>
 
 <script type="module" src="js/ripple.js"></script>
+<script type="module" src="js/flow.js"></script>
 </body>
 </html>

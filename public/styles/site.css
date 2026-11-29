@@ -40,36 +40,76 @@ h1 em, h2 em { font-style: normal; color: var(--color-muted); }
 .action:hover { transform: translateY(-1px); }
 .action.quiet { background: none; color: var(--color-text); border: 1px solid var(--color-text); }
 
-/* Reading sections: a mono label on the left, the words on the right. */
-.section { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--color-rule); }
-.section > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
-.section .body { display: grid; gap: var(--space-24); justify-items: start; }
+/* Sections: every one is led by a picture. The words are a label and a line or two. */
+.section { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--color-rule); }
+.section > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-32); }
+.words { display: grid; gap: var(--space-24); justify-items: start; align-content: start; }
 h2 { font: var(--type-title); max-width: 22em; text-wrap: balance; }
-.section p { max-width: var(--layout-prose); }
+.words p { max-width: 36ch; }
 .lead { font: var(--type-title); }
+figure { margin: 0; min-width: 0; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-32); align-items: center; }
 @media (min-width: 820px) {
-  .section > .wrap { grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-48); }
+  .split, .section > .wrap.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-72); }
+  .split.flip, .section > .wrap.split.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .split.flip > .words { order: 2; }
 }
 
-/* A gap in the copy. Loud on purpose so it cannot ship by accident; the deploy command refuses while one is left. */
-.gap { display: inline-block; padding: 14px 18px; border: 2px dashed var(--color-text); border-radius: var(--size-radius-small);
-  font: var(--type-label); letter-spacing: var(--type-label-tracking); text-transform: uppercase; }
+/* A gap in the copy, sized as a caption. Loud on purpose so it cannot ship by accident; the deploy command refuses while one is left. */
+.gap { display: inline-block; padding: 8px 12px; border: 2px dashed currentColor; border-radius: var(--size-radius-small);
+  font: var(--type-label); font-size: 0.75rem; letter-spacing: var(--type-label-tracking); text-transform: uppercase; }
 
-.posts { list-style: none; padding: 0; width: 100%; display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 620px) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.posts a { display: grid; gap: 14px; text-decoration: none; }
+/* Who: the pipeline, drawn in the Signal language. Automation is grey, a person deciding is the yellow diamond. */
+.sheet { background: var(--color-surface); border: 1px solid var(--color-rule); border-radius: var(--size-radius); padding: clamp(20px, 4vw, 44px); }
+.pipeline { list-style: none; padding: 0; display: grid; }
+.pipeline li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 20px; padding: 14px 0 14px 46px; }
+.pipeline .label { grid-column: 1; font-size: 0.6875rem; }
+.pipeline b { grid-column: 1; font: var(--type-title); font-size: clamp(1.25rem, 1rem + 1.1vw, 1.875rem); font-weight: 400; color: var(--color-muted); }
+.pipeline svg { grid-column: 2; grid-row: 1 / span 2; width: clamp(84px, 16vw, 150px); height: 16px; fill: var(--color-dots); }
+.pipeline li::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--color-rule); }
+.pipeline li:first-child::before { top: 50%; } .pipeline li:last-child::before { bottom: 50%; }
+.pipeline li::after { content: ''; position: absolute; left: 4px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--color-dots); box-shadow: 0 0 0 6px var(--color-surface); }
+.pipeline .person::after { left: 2px; width: 20px; height: 20px; margin-top: -10px; border-radius: 0; background: var(--color-mark); transform: rotate(45deg); }
+.pipeline .person b { color: var(--color-text); }
+
+/* The idea: one full-width night band. The still picture sits under the canvas. */
+.band { padding-block: clamp(56px, 8vw, 104px) clamp(40px, 6vw, 72px); display: grid; gap: var(--space-32); }
+.flow { position: relative; height: clamp(260px, 42vw, 520px); overflow: hidden; }
+.flow img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.flow canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+.flow canvas[data-state='running'], .flow canvas[data-state='paused'] { opacity: 1; }
+.flow i { display: none; position: absolute; width: clamp(34px, 5vw, 60px); aspect-ratio: 1; background: var(--color-mark); transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--color-mark) 35%, transparent); }
+.flow canvas[data-state='running'] ~ i, .flow canvas[data-state='paused'] ~ i { display: block; }
+.legend { display: flex; justify-content: space-between; gap: 12px; }
+
+.posts { list-style: none; padding: 0; width: 100%; display: grid; gap: var(--space-32) var(--space-24); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.posts a { display: grid; gap: 12px; text-decoration: none; }
 .posts img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--size-radius); background: var(--color-rule); border: 1px solid var(--color-rule);
   transition: transform var(--motion-fast) var(--motion-ease); }
-.posts a:hover img { transform: translateY(-3px); }
-.posts b { font: var(--type-title); font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem); font-weight: 400; }
+.posts a:hover img { transform: translateY(-4px); }
+.posts b { font: var(--type-title); font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem); font-weight: 400; margin-top: 6px; }
 .posts a:hover b, .posts a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; }
 
-.built { list-style: none; padding: 0; width: 100%; border-top: 1px solid var(--color-rule); }
-.built li { display: grid; gap: 6px 24px; padding-block: 20px; border-bottom: 1px solid var(--color-rule); }
-.built a { font: var(--type-title); font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+.plate img { width: 100%; border-radius: var(--size-radius); }
+
+/* Also built: real screenshots in a plain window frame. */
+.built { list-style: none; padding: 0; display: grid; gap: clamp(48px, 7vw, 88px); }
+.built > li { min-width: 0; }
+.built > li:not(.split) { display: grid; gap: var(--space-32); }
+.built a { font: var(--type-title); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .built a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.built .words { gap: 8px; }
 .built p { color: var(--color-muted); }
-@media (min-width: 820px) { .built li { grid-template-columns: 240px minmax(0, 1fr); align-items: baseline; } }
+.pair { display: grid; gap: var(--space-24); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.window { border: 1px solid var(--color-rule); border-radius: var(--size-radius); overflow: hidden; background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.28); }
+.window img { width: 100%; }
+.chrome { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--color-rule); }
+.chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-dots); flex: none; }
+.chrome span { margin-left: 10px; font: var(--type-label); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 footer { padding-block: var(--space-48); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; justify-content: space-between; }
