@@ -21,7 +21,7 @@ function watch(page: Page) {
 test('the hero says who, the headline and one action: email', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(HEADLINE);
-  await expect(page.locator('.hero p')).toContainText('Denis Santos');
+  await expect(page.locator('.hero p')).toHaveText('Development life cycle and code quality in the age of AI.');
   const actions = page.locator('.hero a');
   await expect(actions).toHaveCount(1);
   await expect(actions).toHaveAttribute('href', `mailto:${EMAIL}`);
@@ -79,7 +79,7 @@ test('nothing on the page claims a talk, a client or a workshop yet', async ({ p
 test('llms.txt carries the same words as the page', async ({ page }) => {
   await page.goto('/');
   const flat = text(llms);
-  for (const sel of ['h1', '#who .lead', '.pipeline b', '.legend span', '.posts b', '.built a', '.built p', '.gap']) {
+  for (const sel of ['h1', '.hero p', 'main .words p', '.pipeline b', '.legend span', '.posts b', '.built a', '.built p']) {
     for (const el of await page.locator(sel).all()) {
       expect(flat, `llms.txt is missing "${text(await el.textContent())}"`).toContain(text(await el.textContent()));
     }
@@ -98,7 +98,11 @@ test('llms.txt has no section the page lacks', async ({ page }) => {
 
 test('the JSON-LD and the meta tags agree with the page', async ({ page }) => {
   await page.goto('/');
-  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@graph'];
+  const ld = graph.find((n: { '@type': string }) => n['@type'] === 'Person');
+  const business = graph.find((n: { '@type': string }) => n['@type'] === 'ProfessionalService');
+  expect(business.founder['@id']).toBe(ld['@id']);
+  expect(business.description).toBe(ld.description);
   expect(ld.name).toBe('Denis Santos');
   expect(ld.email).toBe(`mailto:${EMAIL}`);
   expect(ld.description).toContain(HEADLINE);

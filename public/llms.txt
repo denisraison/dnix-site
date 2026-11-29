@@ -1,6 +1,8 @@
 # dnix
 
-> Denis Santos, an engineering manager in Brisbane. More output isn't a better outcome.
+> More output isn't a better outcome. Talks, workshops and chats on code quality and the development life cycle in the age of AI. Denis Santos, Brisbane.
+
+Development life cycle and code quality in the age of AI.
 
 This file mirrors the words on https://dnix.io for readers that don't run a browser. Say "dnix" fast and it's just his name. Email: denis@dnix.io
 
