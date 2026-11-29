@@ -22,6 +22,6 @@ How the page uses the system:
 - Night is the front: the hero and the footer are `data-surface="night"`. Paper is for reading: every section between them.
 - Yellow is only the person deciding. It appears in the symbol, in the hero effect's diamond and inside the post images. Never on text, buttons or rules.
 - Serif speaks (headline, section statements), sans explains (sentences), mono counts (labels, buttons, the footer).
-- Every section is led by a picture, and the kinds vary down the page: the hero effect, the pipeline drawn in HTML, the live stream through one diamond (the one full-width moment), the post images, real screenshots in a plain window frame. Talks and workshops closes the page as a night band with big type and the symbol: nothing is booked yet, so there is no picture of a talk until a real one exists. Words are a label and at most two short lines.
+- Every section is led by a picture, and the kinds vary down the page: the hero effect, the pipeline drawn in HTML, the live stream through one diamond (the one full-width moment), the post images, real screenshots in a plain window frame. Talks and workshops is a night band with big type and the symbol, before the projects: nothing is booked yet, so there is no picture of a talk until a real one exists. Words are a label and at most two short lines.
 - The pictures follow the system's rule: drawn by code from real material, or real screenshots. Never generated images, stock or photos.
 - Soft, not round: 10px on images, 6px on buttons.

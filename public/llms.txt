@@ -37,21 +37,21 @@ On LinkedIn (https://www.linkedin.com/in/denisraison):
 - Ship is one part of the complete pipeline.
 - More output isn't a better outcome.
 
+## Talks and workshops
+
+First I'd look at how you validate the work.
+
+Then your ways of working, how you use AI today, and your biggest issues.
+
+I can do a talk, a workshop or a chat with your team.
+
+Email denis@dnix.io
+
 ## Also built
 
 - [Shelf Report](https://shelfreport.com.au/?src=dnix): Type your brand and see who bought the sponsored spots on its searches at Coles, Woolworths, Chemist Warehouse and Priceline.
 - [gitknown](https://github.com/denisraison/gitknown): A dashboard for the dozens of worktrees you end up with when coding agents run in parallel.
 - [skills](https://github.com/denisraison/skills): The agent skills I run my coding agents with, in the open.
-
-## Talks and workshops
-
-I don't have all the answers, and I don't want to be the smartest guy in the room.
-
-I can do a talk, a workshop or a chat, especially with CTOs at startups and scale-ups trying to get up to date.
-
-First I'd look at your ways of working, how you validate the work, how you use AI today, and your biggest issues.
-
-Email denis@dnix.io
 
 ## Contact
 

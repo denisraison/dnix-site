@@ -29,7 +29,7 @@ test('the hero says who, the headline and one action: email', async ({ page }) =
 
 test('the sections come in order', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main h2')).toHaveText(['Who', 'The idea', 'Posts', 'Also built', 'Talks and workshops']);
+  await expect(page.locator('main h2')).toHaveText(['Who', 'The idea', 'Posts', 'Talks and workshops', 'Also built']);
 });
 
 test('the words are readable with JavaScript off', async ({ browser }) => {
