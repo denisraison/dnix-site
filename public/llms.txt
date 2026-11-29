@@ -1,6 +1,6 @@
 # dnix
 
-> More output isn't a better outcome. Talks, workshops and chats on code quality and the development life cycle in the age of AI. Denis Santos, Brisbane.
+> More output isn't a better outcome. Talks and workshops on code quality and the development life cycle in the age of AI. Denis Santos, Brisbane.
 
 Development life cycle and code quality in the age of AI.
 
