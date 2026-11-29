@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Source of public/img/talks-team.webp: four people deciding in one field. Not shipped.
+     Render: see DESIGN.md. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<style>body { margin: 0; width: 1400px; height: 1050px; background: var(--color-page); } svg { display: block; }</style>
+<body data-surface="night">
+<svg id="field" viewBox="0 0 1400 1050" width="1400" height="1050"></svg>
+<script>
+  const style = getComputedStyle(document.body), glow = style.getPropertyValue('--color-text'), mark = style.getPropertyValue('--color-mark');
+  const step = 62, people = [[5, 4], [14, 8], [8, 12], [18, 2]];
+  let out = '';
+  for (let gy = 0; gy < 17; gy++) { for (let gx = 0; gx < 23; gx++) {
+    const x = 18 + gx * step, y = 29 + gy * step;
+    const near = Math.min(...people.map(([px, py]) => Math.hypot(gx - px, gy - py)));
+    if (near === 0) { out += `<path fill="${mark}" d="M${x} ${y - 36}L${x + 36} ${y}L${x} ${y + 36}L${x - 36} ${y}Z"/>`; continue; }
+    const r = 22.5 - near * 4;
+    if (r > 1.4) { out += `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${glow}" opacity="${Math.min(1, 0.3 + r / 16).toFixed(2)}"/>`; }
+  } }
+  document.getElementById('field').innerHTML = out;
+</script>
+</body>
