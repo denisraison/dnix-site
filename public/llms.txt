@@ -1,14 +1,16 @@
 # dnix
 
-> Denis Santos, a software engineer in Brisbane. More output isn't a better outcome.
+> Denis Santos, an engineering manager in Brisbane. More output isn't a better outcome.
 
 This file mirrors the words on https://dnix.io for readers that don't run a browser. Say "dnix" fast and it's just his name. Email: denis@dnix.io
 
 ## Who
 
-I'm Denis Santos, a software engineer in Brisbane.
+I'm Denis Santos, an engineering manager in Brisbane.
 
-[?] what I do now, and my background
+I work on the development life cycle and code quality. How can teams and systems be more efficient in the age of AI? I try to improve outcome and impact, and use agents on the way.
+
+Before that, years building ad tech: real-time ad serving, millions of requests a second.
 
 The pipeline, as the page draws it:
 

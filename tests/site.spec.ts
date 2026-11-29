@@ -38,7 +38,7 @@ test('the words are readable with JavaScript off', async ({ browser }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.hero a')).toBeVisible();
-  await expect(page.getByText("I'm Denis Santos, a software engineer in Brisbane.")).toBeVisible();
+  await expect(page.getByText("I'm Denis Santos, an engineering manager in Brisbane.")).toBeVisible();
   await expect(page.locator('.pipeline li')).toHaveCount(6);
   await expect(page.locator('#flow img')).toBeVisible();
   await expect(page.locator('.posts a')).toHaveCount(3);
@@ -148,9 +148,9 @@ test('every section is led by a picture', async ({ page }) => {
   for (const [section, picture] of [['#who', '.pipeline'], ['#idea', '.flow img'], ['#posts', '.posts img'], ['#built', '.window img'], ['#talks', '.sign']]) {
     await expect(page.locator(`${section} ${picture}`).first(), section).toBeAttached();
   }
-  // And none is a pile of text: a label, then at most two short lines.
+  // And none is a pile of text: a label and a heading line, then at most two short lines.
   for (const words of await page.locator('main .words').all()) {
-    expect(await words.locator('p').count()).toBeLessThanOrEqual(2);
+    expect(await words.locator('p:not(.lead)').count()).toBeLessThanOrEqual(2);
   }
 });
 
