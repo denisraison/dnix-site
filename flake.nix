@@ -1,5 +1,5 @@
 {
-  description = "dnix.io — terminal landing page. No build step; the source is the artifact.";
+  description = "dnix.io, a one-page site. No build step; the source is the artifact.";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -44,6 +44,11 @@
         deploy = {
           type = "app";
           program = toString (pkgs.writeShellScript "deploy" ''
+            # A [?] marks copy Denis has not written yet. It must never go live.
+            if grep -n -F '[?]' public/index.html public/llms.txt; then
+              echo "deploy refused: fill the [?] gaps listed above first" >&2
+              exit 1
+            fi
             exec ${pkgs.wrangler}/bin/wrangler pages deploy public --project-name dnix
           '');
         };
