@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Source of public/og.png, the link preview image (1200x630). Not shipped.
+     Render: playwright screenshot --viewport-size=1200,630 og/og.html public/og.png -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../public/styles/tokens.css">
+<link rel="stylesheet" href="../public/styles/site.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; }
+  svg { position: absolute; inset: 0; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--color-page) 46%, transparent 66%); }
+  .words { position: absolute; left: 72px; top: 64px; bottom: 64px; display: flex; flex-direction: column; justify-content: space-between; }
+  .words h1 { font-size: 92px; max-width: 620px; }
+  .brand { padding: 0; }
+  .brand img:first-child { height: 44px; width: 44px; }
+  .brand img:last-child { height: 34px; }
+</style>
+<body data-surface="night">
+<svg id="field" viewBox="0 0 1200 630" width="1200" height="630"></svg>
+<div class="shade"></div>
+<div class="words">
+  <div class="brand"><img src="../public/logo/symbol-small.svg" alt=""><img src="../public/logo/wordmark.svg" alt="dnix"></div>
+  <h1>More output isn't <em>a better outcome.</em></h1>
+  <span class="label">Denis Santos / dnix.io</span>
+</div>
+<script>
+  // Signal as a wide field: dots shrink outward from one yellow diamond.
+  const cx = 960, cy = 315, step = 52, style = getComputedStyle(document.body);
+  const glow = style.getPropertyValue('--color-text'), mark = style.getPropertyValue('--color-mark');
+  let out = '';
+  for (let y = -6; y <= 6; y++) { for (let x = -14; x <= 7; x++) {
+    if (!x && !y) { out += `<path fill="${mark}" d="M${cx} ${cy - 34}L${cx + 34} ${cy}L${cx} ${cy + 34}L${cx - 34} ${cy}Z"/>`; continue; }
+    const r = 23 - Math.hypot(x * 0.7, y * 1.15) * 3;
+    if (r > 1.2) { out += `<circle cx="${cx + x * step}" cy="${cy + y * step}" r="${r.toFixed(1)}" fill="${glow}" opacity="${Math.min(1, 0.35 + r / 15).toFixed(2)}"/>`; }
+  } }
+  document.getElementById('field').innerHTML = out;
+</script>
+</body>
