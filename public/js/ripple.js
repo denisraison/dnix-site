@@ -3,6 +3,7 @@
 // near the decision, smaller with each step out) around a yellow diamond, then fade.
 // Decoration only: every word in the hero is HTML and reads without this file.
 // Plain WebGL, no library. Colours come from the page's design tokens.
+import { program, token, fit, animate } from './gl.js';
 
 const MAX = 6;
 const LIFE = 10; // seconds a ripple lives
@@ -40,49 +41,20 @@ void main() {
 }`;
 
 /**
- * Reads a colour token (#rrggbb) from an element as three 0..1 numbers.
- * @param {Element} el
- * @param {string} name
- * @returns {[number, number, number]}
- */
-function token(el, name) {
-  const hex = getComputedStyle(el).getPropertyValue(name).trim().replace('#', '');
-  const n = parseInt(hex, 16);
-  return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
-}
-
-/**
- * @param {WebGLRenderingContext} gl
- * @returns {WebGLProgram | null}
- */
-function build(gl) {
-  const program = gl.createProgram();
-  for (const [type, source] of /** @type {[number, string][]} */ ([[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]])) {
-    const shader = gl.createShader(type);
-    if (!shader) { return null; }
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
-}
-
-/**
  * @param {HTMLElement} hero
  * @param {HTMLCanvasElement} canvas
  * @param {WebGLRenderingContext} gl
- * @param {WebGLProgram} program
+ * @param {WebGLProgram} prog
  */
-function effect(hero, canvas, gl, program) {
-  gl.useProgram(program);
+function effect(hero, canvas, gl, prog) {
+  gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, 'p');
+  const at = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   /** @param {string} name */
-  const loc = (name) => gl.getUniformLocation(program, name);
+  const loc = (name) => gl.getUniformLocation(prog, name);
   gl.uniform3fv(loc('uDark'), token(hero, '--color-page'));
   gl.uniform3fv(loc('uGlow'), token(hero, '--color-text'));
   gl.uniform3fv(loc('uMark'), token(hero, '--color-mark'));
@@ -90,26 +62,16 @@ function effect(hero, canvas, gl, program) {
 
   // Each ripple is x, y (y runs -1..1 over the hero's height) and the time it started.
   const rips = new Float32Array(MAX * 3).fill(-100);
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let head = 0, time = 0, last = 0, raf = 0, lastRipple = -1e9, seen = true, aspect = 1, small = false;
+  let head = 0, now = 0, lastRipple = -1e9, aspect = 1, small = false;
 
-  /** @param {number} x @param {number} y @param {number} at */
-  function ripple(x, y, at) {
-    rips.set([x, y, at], head * 3);
+  /** @param {number} x @param {number} y */
+  function ripple(x, y) {
+    rips.set([x, y, now], head * 3);
     head = (head + 1) % MAX;
-    lastRipple = time;
+    lastRipple = now;
   }
-  function fit() {
-    const scale = Math.min(devicePixelRatio || 1, 2), w = hero.clientWidth, h = hero.clientHeight;
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    aspect = w / h;
-    small = w <= 700;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uGap, small ? 0.045 : 0.052);
-  }
-  function draw() {
+  /** @param {number} time */
+  function draw(time) {
     gl.uniform1f(uTime, time);
     gl.uniform3fv(uRip, rips);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -118,52 +80,41 @@ function effect(hero, canvas, gl, program) {
   /** @returns {[number, number]} */
   const home = () => small ? [0, -0.45] : [aspect * 0.45, 0.02];
 
-  /** @param {number} ms */
-  function frame(ms) {
-    time += Math.min(0.05, Math.max(0, (ms - last) / 1000));
-    last = ms;
-    if (time - lastRipple > 6) {
-      const [x, y] = home();
-      ripple(x + Math.sin(time * 1.7) * aspect * 0.22, y + Math.sin(time * 2.3) * 0.3, time);
-    }
-    draw();
-    raf = requestAnimationFrame(frame);
-  }
-  function run() {
-    cancelAnimationFrame(raf);
-    if (still.matches) {
-      // One finished frame: a settled Signal, no motion.
-      rips.fill(-100);
-      rips.set([...home(), time - 3.2], 0);
-      canvas.dataset.state = 'still';
-      draw();
-      return;
-    }
-    if (document.hidden || !seen) { canvas.dataset.state = 'paused'; return; }
-    canvas.dataset.state = 'running';
-    last = performance.now();
-    raf = requestAnimationFrame(frame);
-  }
-
   hero.addEventListener('pointerdown', (e) => {
-    if (still.matches || (e.target instanceof Element && e.target.closest('a'))) { return; }
+    if (canvas.dataset.state !== 'running' || (e.target instanceof Element && e.target.closest('a'))) { return; }
     const box = canvas.getBoundingClientRect();
-    ripple(((e.clientX - box.left) / box.width * 2 - 1) * aspect, -((e.clientY - box.top) / box.height * 2 - 1), time);
+    ripple(((e.clientX - box.left) / box.width * 2 - 1) * aspect, -((e.clientY - box.top) / box.height * 2 - 1));
   });
-  new ResizeObserver(() => { fit(); if (still.matches) { run(); } }).observe(hero);
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }).observe(hero);
-  document.addEventListener('visibilitychange', run);
-  still.addEventListener('change', run);
 
-  fit();
-  const [x, y] = home();
-  ripple(x, y, 0.2);
-  run();
+  animate(canvas, {
+    resize() {
+      const { w, h } = fit(canvas);
+      aspect = w / h;
+      small = w <= 700;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uGap, small ? 0.045 : 0.052);
+    },
+    frame(time) {
+      now = time;
+      if (time - lastRipple > (lastRipple < 0 ? 0.2 : 6)) {
+        const [x, y] = home(), first = lastRipple < 0;
+        ripple(first ? x : x + Math.sin(time * 1.7) * aspect * 0.22, first ? y : y + Math.sin(time * 2.3) * 0.3);
+      }
+      draw(time);
+    },
+    // One finished frame: a settled Signal, no motion.
+    still() {
+      rips.fill(-100);
+      rips.set([...home(), -3.2], 0);
+      draw(0);
+    },
+  });
 }
 
 const hero = document.getElementById('hero');
 const canvas = hero?.querySelector('canvas');
 const gl = canvas?.getContext('webgl', { antialias: false, alpha: false });
-const program = gl ? build(gl) : null;
+const prog = gl ? program(gl, VERT, FRAG) : null;
 // No WebGL: the hero is still the night surface with its words.
-if (hero && canvas && gl && program) { effect(hero, canvas, gl, program); }
+if (hero && canvas && gl && prog) { effect(hero, canvas, gl, prog); }
