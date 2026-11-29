@@ -27,6 +27,7 @@ Email denis@dnix.io. The hero has that one link and nothing else to click.
 ## Capabilities and Constraints
 
 - One page. No terminal (dropped 29 Nov 2026), no blog, no pricing.
+- Every section is led by a picture, with a label and at most two short lines of text. A page with no picture is a pile of text.
 - No framework, no build step, no npm. `public/` is served as-is; the one script is a plain ES module typed with JSDoc and checked by `tsc --noEmit`.
 - The words are HTML in `public/index.html`. The hero effect is decoration and the page reads the same with JavaScript off.
 - `public/llms.txt` and the JSON-LD in `index.html` mirror the words by hand. Playwright tests fail when they disagree.
@@ -43,7 +44,7 @@ Email denis@dnix.io. The hero has that one link and nothing else to click.
 ## Evidence on Hand
 
 - The LinkedIn posts (the cards link to the profile until each post has its own URL).
-- Shelf Report, live at shelf.dnix.io, as something he built. One line; it keeps its own site.
+- Shelf Report, as something he built: one line and two real screenshots. It keeps its own site (shelf.dnix.io redirects to shelfreport.com.au).
 - Open-source tools: github.com/denisraison/gitknown, github.com/denisraison/claude-plugins.
 
 ## Accessibility & Inclusion

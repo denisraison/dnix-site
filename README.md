@@ -4,8 +4,9 @@ My personal site. dnix is just my name said fast.
 
 One page for engineering leads who click through from my posts about AI
 engineering: who I am, the idea, the posts, and one thing to do, which is email
-me. The top of the page is a dot field you can tap; each tap sends a ripple out
-and the dots behind it settle into the dnix symbol.
+me. Every section leads with a picture. The top of the page is a dot field you
+can tap; each tap sends a ripple out and the dots behind it settle into the
+dnix symbol.
 
 Live at https://dnix.io.
 
@@ -15,8 +16,9 @@ No framework and no build step. Nothing to install. What you see in `public/`
 is exactly what ships.
 
 The words are plain HTML, so the page reads the same with JavaScript off. The
-only script is the hero effect, and it's decoration. It's one fragment shader
-on plain WebGL, about 150 lines, no library. I write JSDoc on it and run
+only scripts are the two effects (the dot field at the top and the stream in
+"The idea"), and they're decoration: plain WebGL, no library, a still picture
+under the second one for when it can't or shouldn't run. I write JSDoc on it and run
 `tsc --noEmit` with strict on to check it (`tsconfig.json`).
 
 ```
@@ -28,13 +30,16 @@ public/               exactly what ships, nothing else
   robots.txt, sitemap.xml
   fonts/              Instrument Serif, Inter Tight, Martian Mono, self-hosted (OFL)
   logo/               the dnix symbol and wordmark
-  img/                the three post images
+  img/                post images, the two drawn pictures, real screenshots (WebP)
   styles/
     tokens.css        the dnix design tokens, a copy (see DESIGN.md)
     site.css          the page
   js/
+    gl.js             what the two effects share
     ripple.js         the hero effect
+    flow.js           the live picture in "The idea"
 og/og.html            source of og.png, not shipped
+art/                  sources of the two drawn pictures, not shipped
 tests/                Playwright, run against the real served page
 ```
 
@@ -66,7 +71,8 @@ playwright test
 ```
 
 Covers the hero and its one action, the page with JavaScript off, keyboard
-order, the post cards, `llms.txt` and the JSON-LD agreeing with the page, the
+order, a picture in every section, the images (WebP, sized, lazy, described),
+`llms.txt` and the JSON-LD agreeing with the page, the
 link preview image, no sideways scroll and loaded fonts at 390, 820 and 1440
 wide, and the effect pausing off screen and standing still under reduced
 motion.
