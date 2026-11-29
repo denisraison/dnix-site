@@ -45,7 +45,11 @@ On LinkedIn (https://www.linkedin.com/in/denisraison):
 
 ## Talks and workshops
 
-[?] the invitation, in my words
+I don't have all the answers, and I don't want to be the smartest guy in the room.
+
+I can do a talk, a workshop or a chat, especially with CTOs at startups and scale-ups trying to get up to date.
+
+First I'd look at your ways of working, how you validate the work, how you use AI today, and your biggest issues.
 
 Email denis@dnix.io
 

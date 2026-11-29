@@ -71,10 +71,9 @@ test('post cards show their images and link to LinkedIn', async ({ page }) => {
 
 test('nothing on the page claims a talk, a client or a workshop yet', async ({ page }) => {
   await page.goto('/');
-  // The talks section is a gap marker and an email link until Denis writes it.
+  // Nothing is booked: the talks band offers, it never reports a past talk, client or workshop.
   await expect(page.locator('#talks a')).toHaveAttribute('href', `mailto:${EMAIL}`);
-  await expect(page.locator('#talks .words > *')).toHaveCount(3);
-  await expect(page.locator('#talks .gap')).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText(/\b(I gave|I've given|I ran|spoke at|our clients|booked)\b/i);
 });
 
 test('llms.txt carries the same words as the page', async ({ page }) => {
